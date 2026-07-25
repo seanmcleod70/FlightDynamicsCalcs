@@ -1,6 +1,11 @@
+# /// script
+# [tool.marimo.runtime]
+# auto_instantiate = true
+# ///
+
 import marimo
 
-__generated_with = "0.23.2"
+__generated_with = "0.23.15"
 app = marimo.App(width="medium")
 
 
@@ -94,7 +99,7 @@ def _(mo):
 def _(math, plt):
     def plot_aircraft_wind_vectors(tas, xwind, hwind):
 
-        crab_angle = math.asin(xwind/tas)
+        crab_angle = math.atan2(xwind, tas)
         gs_hw = tas * math.cos(crab_angle)
         gs = gs_hw - hwind
 
@@ -193,8 +198,10 @@ def _(math, plt):
         ax.quiver(gs_hw_lon_x, gs_hw_lon_y, gs_hw_lon_dx, gs_hw_lon_dy, angles='xy', scale_units='xy', scale=1,
                   label='GS+HW Lon', color='blue')    
 
+        # Ensure that xlim and ylim give square coordinates
         ax.set_xlim(-50, tas*1.8)
-        ax.set_ylim(-0.5, tas*1.8)
+        ax.set_ylim(-0.5, tas*1.8 + 49.5)
+
         plt.tick_params(axis='both', which='both', labelbottom=False, labelleft=False)
         plt.tight_layout()
 
