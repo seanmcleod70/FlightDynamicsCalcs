@@ -88,6 +88,16 @@ def _(hw_slider, plot_aircraft_wind_vectors, tas_slider, xw_slider):
 
 
 @app.cell(hide_code=True)
+def _(display_crosswind_table, mo):
+    mo.md(rf"""
+    ### Crab Angle for TAS versus Cross Wind
+
+    {display_crosswind_table()}
+    """)
+    return
+
+
+@app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
     ## Code
@@ -230,6 +240,26 @@ def _(math, tableprint):
         return tableprint(data)
 
     return (display_parameters,)
+
+
+@app.cell
+def _(math, mo):
+    def display_crosswind_table():
+
+        table = "|Landing KTAS|Cross Wind kt| | | |\n"
+        table += "|---|---|---|---|---|\n"
+        table += "|  |10|20|30|40|\n"
+
+        for tas in [120, 130, 140]:
+            table += f'|{tas}|'
+            for crosswind in [ 10, 20, 30, 40]:
+                crab_angle = round(math.degrees(math.atan2(crosswind, tas)), 1)
+                table += f'{crab_angle:.1f}|'
+            table += "\n"
+
+        return mo.md(table)
+
+    return (display_crosswind_table,)
 
 
 @app.cell
