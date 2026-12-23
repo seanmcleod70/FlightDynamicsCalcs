@@ -368,6 +368,18 @@ def _(data, density_ratio, flat_rated_thrust, mo):
 
 
 @app.cell(hide_code=True)
+def _(density_table, mo):
+    mo.md(rf"""
+    ## Air Density
+
+    Air density in $\frac{{kg}}{{m^3}}$ covering the range of pressure altitudes and OATs in the FCOM.
+
+    {density_table()}
+    """)
+    return
+
+
+@app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
     ## References
@@ -487,6 +499,36 @@ def _(ISAtmosphere):
         _, oat_density, _, _ = isa.state(pressure_altitude, delta_temp)
         return oat_density / density
     return (density_ratio,)
+
+
+@app.cell
+def _(ISAtmosphere):
+    # Return density for a given pressure altitude and OAT
+    def density(pressure_altitude, OAT):
+        isa = ISAtmosphere()
+        # Retrieve ISA standard day temp and density
+        _, density, temp, _ = isa.state(pressure_altitude)
+        # Retrieve density for same pressure altitude but ISA+delta_temp
+        delta_temp = (OAT + 273.15) - temp
+        _, oat_density, _, _ = isa.state(pressure_altitude, delta_temp)
+        return oat_density   
+    return (density,)
+
+
+@app.cell
+def _(density, mo):
+    # Generate table of air density
+    def density_table():
+        table = "|Altitude (ft)|-30°C|-20°C|-10°C|0°C|10°C|20°C|30°C|40°C|50°C|\n"
+        table += "|---|---|---|---|---|---|---|---|---|---|\n"
+        for alt in range(10000, -1, -1000):
+            table += f"|{alt}"
+            for oat in range(-30, 51, 10):
+                table += f"|{density(alt*0.3048, oat):.3f}"
+            table += "|\n"
+
+        return mo.md(table)
+    return (density_table,)
 
 
 @app.cell
