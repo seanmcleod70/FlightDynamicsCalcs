@@ -121,6 +121,8 @@ Calculate the crab angle required to maintain a straight ground track during a c
 
 Notebooks that are still being worked on and not yet ready for prime time.
 
+#### [Flat Rated Turbine Engines](FlatRatedTurbineEngines.html)
+
 #### [Generic Global Aerodynamic Model](GenericGlobalAerodynamicModel.html)
 
 #### [JSBSim Aerodynamics](JSBSimAerodynamics.html)
