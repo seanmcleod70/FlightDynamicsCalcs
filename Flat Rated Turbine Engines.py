@@ -1,6 +1,6 @@
 import marimo
 
-__generated_with = "0.17.6"
+__generated_with = "0.23.15"
 app = marimo.App(width="medium")
 
 
@@ -372,9 +372,35 @@ def _(density_table, mo):
     mo.md(rf"""
     ## Air Density
 
-    Air density in $\frac{{kg}}{{m^3}}$ covering the range of pressure altitudes and OATs in the FCOM.
+    Air density in $kg . m^{{-3}}$ covering the range of pressure altitudes and OATs in the FCOM.
 
     {density_table()}
+
+    Some comparisons of the same air density across different pressure altitudes producing the same flat
+    rated thrust taken from the full take-off FCOM table and how $N_1$ varies for the same air density.
+
+    Very close to a 1% drop in $N_1$ per 10°C drop in OAT.
+
+    |Altitude (ft)|OAT (°C)|Density $(kg . m^{{-3}})$|$N_1$|
+    |-------------|--------|-------------------------|-----|
+    |3000|-10|1.202|106.4|
+    |2000|0|1.202|107.5|
+    |1000|10|1.202|108.5|
+
+    |Altitude (ft)|OAT (°C)|Density $(kg . m^{{-3}})$|$N_1$|
+    |-------------|--------|-------------------------|-----|
+    |6000|-20|1.117|106.8|
+    |5000|-10|1.116|107.9|
+    |4000|0|1.116|108.9|
+    |3000|10|1.117|110.0|
+
+    |Altitude (ft)|OAT (°C)|Density $(kg . m^{{-3}})$|$N_1$|
+    |-------------|--------|-------------------------|-----|
+    |7000|-20|1.076|107.7|
+    |6000|-10|1.075|108.6|
+    |5000|0|1.075|109.6|
+    |4000|10|1.077|110.7|
+
     """)
     return
 
@@ -431,6 +457,7 @@ def _(fit):
     def fits(flat_rated_thrust, data):
         for oat in data.keys():
             data[oat]['Poly'] = fit(flat_rated_thrust, data[oat])
+
     return (fits,)
 
 
@@ -442,6 +469,7 @@ def _(Polynomial):
         thrusts = [ data['IdleThrust'], flat_rated_thrust*0.8, flat_rated_thrust*0.9, flat_rated_thrust ]
 
         return Polynomial.fit(n1s, thrusts, deg=2)
+
     return (fit,)
 
 
@@ -457,6 +485,7 @@ def _(mo):
             table += f"|{oat}|{poly}|\n"
 
         return mo.md(table)
+
     return (fits_table,)
 
 
@@ -484,6 +513,7 @@ def _(mo):
             table += "\n"
 
         return mo.md(table)
+
     return (accuracy,)
 
 
@@ -498,6 +528,7 @@ def _(ISAtmosphere):
         delta_temp = (OAT + 273.15) - temp
         _, oat_density, _, _ = isa.state(pressure_altitude, delta_temp)
         return oat_density / density
+
     return (density_ratio,)
 
 
@@ -512,6 +543,7 @@ def _(ISAtmosphere):
         delta_temp = (OAT + 273.15) - temp
         _, oat_density, _, _ = isa.state(pressure_altitude, delta_temp)
         return oat_density   
+
     return (density,)
 
 
@@ -528,6 +560,7 @@ def _(density, mo):
             table += "|\n"
 
         return mo.md(table)
+
     return (density_table,)
 
 
@@ -559,6 +592,7 @@ def _(np, plt):
         plt.title(title)
         plt.legend()
         plt.show()
+
     return (plot,)
 
 
@@ -575,6 +609,7 @@ def _():
     from numpy.polynomial import Polynomial
     import matplotlib.pyplot as plt
     from ISA import ISAtmosphere
+
     return ISAtmosphere, Polynomial, mo, np, plt
 
 
