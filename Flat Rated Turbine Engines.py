@@ -201,6 +201,8 @@ def _(density_ratio, idle_thrust_sl_std_day, min_n1, mo):
     |10 |{idle_thrust_sl_std_day * density_ratio(0, 10):.0f}|
     |20 |{idle_thrust_sl_std_day * density_ratio(0, 20):.0f}|
     |30 |{idle_thrust_sl_std_day * density_ratio(0, 30):.0f}|
+    |40 |{idle_thrust_sl_std_day * density_ratio(0, 40):.0f}|
+    |50 |{idle_thrust_sl_std_day * density_ratio(0, 50):.0f}|
     """)
     return
 
@@ -221,6 +223,8 @@ def _(density_ratio):
     max_n1 = 117.5             # EASA Type certificate data sheet
     min_n1 = 23.7              # ?? Josh <idlen1/>
     idle_thrust_sl_std_day = flat_rated_thrust * 0.0474 # ?? Josh IdleThrust table
+    idle_thrust_5000ft_std_day = flat_rated_thrust * ((0.0474 + 0.0544)/2) # ?? Josh IdleThrust
+    ft_to_m = 0.3048
 
     data = {
         0: {  # Pressure altitude
@@ -261,7 +265,34 @@ def _(density_ratio):
             }
         },
         5000: {  # Pressure altitude
-
+            -10: {  # OAT
+                "IdleThrust": idle_thrust_5000ft_std_day * density_ratio(5000*ft_to_m, -10),   # ?? Josh then density scaled
+                "IdleThrustN1": min_n1,    # ?? Josh
+                "FullThrustN1": 107.9,     # KLM FCOM
+                "Derate10N1": 101.1,       # KLM FCOM
+                "Derate20N1": 96.4         # KLM FCOM
+            },
+            0: {  # OAT
+                "IdleThrust": idle_thrust_5000ft_std_day * density_ratio(5000*ft_to_m, 0),   # ?? Josh then density scaled,
+                "IdleThrustN1": min_n1,
+                "FullThrustN1": 109.6,
+                "Derate10N1": 102.8,
+                "Derate20N1": 98.2        
+            },
+            10: {  # OAT
+                "IdleThrust": idle_thrust_5000ft_std_day * density_ratio(5000*ft_to_m, 10),   # ?? Josh then density scaled,
+                "IdleThrustN1": min_n1,
+                "FullThrustN1": 111.4,
+                "Derate10N1": 104.5,
+                "Derate20N1": 99.8                
+            },
+            20: {  # OAT
+                "IdleThrust": idle_thrust_5000ft_std_day * density_ratio(5000*ft_to_m, 20),   # ?? Josh then density scaled,
+                "IdleThrustN1": min_n1,
+                "FullThrustN1": 113.2,
+                "Derate10N1": 106.2,
+                "Derate20N1": 101.5          
+            }
         }
     }
     return data, flat_rated_thrust, idle_thrust_sl_std_day, max_n1, min_n1
@@ -278,6 +309,8 @@ def _(mo):
     data for.
 
     The following table shows the polynomial fits for sea level.
+
+    **Sea Level**
     """)
     return
 
@@ -293,8 +326,26 @@ def _(data, fits, fits_table, flat_rated_thrust):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
+    **5,000ft Pressure Altitude**
+    """)
+    return
+
+
+@app.cell
+def _(data, fits, fits_table, flat_rated_thrust):
+    # Polynomial fits for 5,000ft pressure altitude for each supplied OAT
+    fits(flat_rated_thrust, data[5000])
+    fits_table(data[5000])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     Comparision of the accuracy of the quadratic polynomial fit to the ground truth data we have for rated thrust,
     10% derate and 20% derate.
+
+    **Sea Level**
     """)
     return
 
@@ -309,8 +360,25 @@ def _(accuracy, data, flat_rated_thrust):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
+    **5,000ft Pressure Altitude**
+    """)
+    return
+
+
+@app.cell
+def _(accuracy, data, flat_rated_thrust):
+    # Accuracy table for 5,000ft pressure altitude
+    accuracy(flat_rated_thrust, data[5000])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     Some plots of the fitted polynomials compared to the ground truth data points plus the calculated idle thrust
-    data points.
+    data points. Black scatter points are ground truth data points, red scatter points are calculated data points.
+
+    **Sea Level**
     """)
     return
 
@@ -330,6 +398,32 @@ def _(data, flat_rated_thrust, max_n1, min_n1, plot):
 @app.cell
 def _(data, flat_rated_thrust, max_n1, min_n1, plot):
     plot('Sea-level', flat_rated_thrust, min_n1, max_n1, (15, 30), (2000, 5000), data[0])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **5,000ft Pressure Altitude**
+    """)
+    return
+
+
+@app.cell
+def _(data, flat_rated_thrust, max_n1, min_n1, plot):
+    plot('5,000ft', flat_rated_thrust, min_n1, max_n1, (0, 120), (0, 70000), data[5000])
+    return
+
+
+@app.cell
+def _(data, flat_rated_thrust, max_n1, min_n1, plot):
+    plot('5,000ft', flat_rated_thrust, min_n1, max_n1, (90, 120), (45000, 70000), data[5000])
+    return
+
+
+@app.cell
+def _(data, flat_rated_thrust, max_n1, min_n1, plot):
+    plot('5,000ft', flat_rated_thrust, min_n1, max_n1, (15, 30), (2000, 5000), data[5000])
     return
 
 
@@ -400,7 +494,6 @@ def _(density_table, mo):
     |6000|-10|1.075|108.6|
     |5000|0|1.075|109.6|
     |4000|10|1.077|110.7|
-
     """)
     return
 
@@ -481,12 +574,22 @@ def _(mo):
         table += "|---|---|\n"
         for oat in data.keys():
             coeffs = data[oat]['Poly'].convert().coef
-            poly = f"${coeffs[2]:.3f} N_1^2 {coeffs[1]:.3f} N_1 + {coeffs[0]:.3f}$"
+            poly = f"${coeffs[2]:.3f} N_1^2 "
+            poly += f"{coeff_sign(coeffs[1])} {coeffs[1]:.3f} N_1 "
+            poly += f"{coeff_sign(coeffs[0])} {coeffs[0]:.3f}$"
             table += f"|{oat}|{poly}|\n"
 
         return mo.md(table)
 
     return (fits_table,)
+
+
+@app.function
+# Utility function used for building the display of polynomial coefficients
+def coeff_sign(val):
+    if val < 0:
+        return ''
+    return '+'
 
 
 @app.cell
@@ -578,7 +681,7 @@ def _(np, plt):
             plt.scatter(data[oat]['FullThrustN1'], rated_thrust, color='black', s=20)
             plt.scatter(data[oat]['Derate10N1'], rated_thrust*0.9, color='black', s=20)
             plt.scatter(data[oat]['Derate20N1'], rated_thrust*0.8, color='black', s=20)
-            plt.scatter(data[oat]['IdleThrustN1'], data[oat]['IdleThrust'], color='black', s=20)       
+            plt.scatter(data[oat]['IdleThrustN1'], data[oat]['IdleThrust'], color='red', s=20)       
 
         plt.xlim(n1range[0], n1range[1])
         plt.ylim(thrust_range[0], thrust_range[1])
