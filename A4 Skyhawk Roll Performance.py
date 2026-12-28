@@ -1,13 +1,12 @@
 import marimo
 
-__generated_with = "0.14.10"
+__generated_with = "0.23.15"
 app = marimo.App(width="medium")
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(
-        r"""
+    mo.md(r"""
     # A-4 - Skyhawk Roll Performance
 
     From a Linkedin post by Elliot Seguin - https://www.linkedin.com/posts/elliot-seguin-ba2a6434_testpilot-fly-aviation-ugcPost-6887428405525139457-o5co/
@@ -27,15 +26,13 @@ def _(mo):
     >I agree that at a higher speed and with the drop tanks removed the steady state roll rate may well be increased-but no where near 700 deg/s. I agree 100% with Murcat that these roll rates are most impractical-if not impossible. As with all legendary jet fighters around the world-the tales get taller with the years! The Scooter rolled pretty fast-but not that fast!
 
     15,000ft 350KIAS Mach 0.69 u0 = 221.604 m/s
-    """
-    )
+    """)
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(
-        rf"""
+    mo.md(rf"""
     ## A-4D Aerodynamic Data
 
     Aerodynamic data for the A-4D Skyhawk from [AIRCRAFT STABILITY AND CONTROL DATA By Gary L. Teper April 1969 NASA report](https://www.robertheffley.com/docs/Data/Teper--NASA_CR-96008.pdf]).
@@ -45,15 +42,13 @@ def _(mo):
     {mo.image("public/A4RollRate/A4Data2.png")}
 
     {mo.image("public/A4RollRate/A4Data3.png")}
-    """
-    )
+    """)
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(
-        r"""
+    mo.md(r"""
     ## Steady State Roll Rate Calculation
 
     ### Pure Rolling Motion
@@ -96,14 +91,15 @@ def _(mo):
     $p(t)$ - Roll rate as a function of time.
 
     $p_{ss}$ - Steady state roll rate.
-    """
-    )
+    """)
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""### Geometry and Moment of Inertia""")
+    mo.md(r"""
+    ### Geometry and Moment of Inertia
+    """)
     return
 
 
@@ -122,7 +118,9 @@ def _():
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""### Calculation Functions""")
+    mo.md(r"""
+    ### Calculation Functions
+    """)
     return
 
 
@@ -132,6 +130,7 @@ def _(Ix, S, b):
         Q = 0.5 * rho * u0**2
         L_p = clp * (b/(2*u0)) * ((Q*S*b)/Ix)
         return -1/L_p
+
     return (rollTimeConstant,)
 
 
@@ -139,12 +138,15 @@ def _(Ix, S, b):
 def _(b):
     def pss(u0, clda, clp, da):
         return -((2*u0)/b) * (clda/clp) * da
+
     return (pss,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""### Function to plot roll rate and roll angle versus time""")
+    mo.md(r"""
+    ### Function to plot roll rate and roll angle versus time
+    """)
     return
 
 
@@ -184,12 +186,15 @@ def _(da, np, plt, pss, rollTimeConstant):
         plt.ylabel("Roll Angle (deg)", fontsize=15)
         plt.title("Roll Angle vs Time", fontsize=15)
         plt.show()
+
     return (plotRollRateRollAngleVsTime,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""### Test 1 - 350KIAS 15kft""")
+    mo.md(r"""
+    ### Test 1 - 350KIAS 15kft
+    """)
     return
 
 
@@ -228,13 +233,11 @@ def _(plotRollRateRollAngleVsTime, t1):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(
-        r"""
+    mo.md(r"""
     ### Test 2 - 450KIAS 15kft
 
     Note the changes in $C_{l_p}$ and $C_{l \delta_a}$ at Mach 0.87.
-    """
-    )
+    """)
     return
 
 
@@ -273,8 +276,7 @@ def _(plotRollRateRollAngleVsTime, t2):
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(
-        r"""
+    mo.md(r"""
     ### Integrating Roll Rate
 
     $\Large p(t) = -\frac{L_{\delta a}}{L_p} (1 - e^{-t/\tau}) \Delta \delta_a$
@@ -288,8 +290,7 @@ def _(mo):
     $\Large F(t) = p_{ss}\left(\tau e^{-t/\tau}+t\right)$
 
     Definite integral from $a$ to $b$ is antiderivatives $F(b) - F(a)$
-    """
-    )
+    """)
     return
 
 
@@ -311,13 +312,230 @@ def _(np):
     return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## JSBSim Roll Test
+
+    Making use of JSBSim to perform a roll test to compare with Gordon McClymont's recorded figures at the
+    conditions and procedure he mentioned:
+
+    > 15K/350KIAS/1G/Full stick in 1/4 sec
+
+    The A-4 flight dynamics model (FDM) that is included with JSBSim by default was tweaked to match the NASA data in terms
+    of $C_{l_{p}}$ and $C_{l_{\delta a}}$ for these flight conditions.
+
+    ```xml
+        <function name="aero/coefficient/Clp">
+           <description>Roll_moment_due_to_roll_rate</description>
+           <product>
+               <property>aero/qbar-psf</property>
+               <property>metrics/Sw-sqft</property>
+               <property>metrics/bw-ft</property>
+               <property>aero/bi2vel</property>
+               <property>velocities/p-aero-rad_sec</property>
+               <value>-0.27</value>
+           </product>
+        </function>
+
+        <function name="aero/coefficient/Clda">
+           <description>Roll_moment_due_to_aileron</description>
+           <product>
+              <property>aero/qbar-psf</property>
+              <property>metrics/Sw-sqft</property>
+              <property>metrics/bw-ft</property>
+              <property>fcs/left-aileron-pos-rad</property>
+              <value>0.077</value>
+           </product>
+        </function>
+    ```
+
+    The maximum aileron deflection angle was also tweaked to match the value used above in the roll performance
+    analysis, i.e. 22.5 deg.
+
+    ```xml
+       <aerosurface_scale name="Left Aileron Control">
+          <input>fcs/roll-trim-sum</input>
+          <range>
+            <min> -0.39 </min>
+            <max>  0.39 </max>
+          </range>
+          <output>fcs/left-aileron-pos-rad</output>
+       </aerosurface_scale>
+
+       <aerosurface_scale name="Right Aileron Control">
+          <input>fcs/roll-trim-sum</input>
+          <range>
+            <min> -0.39 </min>
+            <max>  0.39 </max>
+          </range>
+          <output>fcs/right-aileron-pos-rad</output>
+       </aerosurface_scale>
+    ```
+
+    JSBSim was used to trim the aicraft for level 1G flight at 15,000ft at 350KIAS standard ISA day and
+    then a maximum aileron input was entered over a period of 1/4 sec.
+    """)
+    return
+
+
+@app.cell
+def _(jsbsim, math, plt):
+    # --- Configuration Section ---
+    # Global variables that must be modified to match your particular need
+    # The aircraft name
+    # Note - It should match the exact spelling of the model file
+    AIRCRAFT_NAME="A4"
+
+    # --- JSBSim Initialization ---
+    # These lines initialize the flight dynamics model.
+
+    # Avoid flooding the console with log messages
+    jsbsim.FGJSBBase().debug_lvl = 0
+
+    # Create a flight dynamics model (FDM) instance.
+    #fdm = jsbsim.FGFDMExec(PATH_TO_JSBSIM_FILES)
+    fdm = jsbsim.FGFDMExec(None)
+
+    # Load the aircraft model
+    fdm.load_model(AIRCRAFT_NAME)
+
+    # Set engines running
+    fdm['propulsion/set-running'] = -1
+
+
+    # --- Simulation Parameters ---
+    # These lines set the simulation parameters.
+
+    # Set alpha range for trim solutions
+    fdm['aero/alpha-max-rad'] = math.radians(12)   # Maximum angle of attack in radians.
+    fdm['aero/alpha-min-rad'] = math.radians(-4.0) # Minimum angle of attack in radians.
+
+    # Get the simulation time step (delta time).
+    dt = fdm.get_delta_t()
+
+    # Max control deflection
+    aileronMax = 1   # Maximum normarized aileron command (-1~1)
+
+    # Number of seconds for control surface to reach max deflection
+    risetime = 0.25
+
+    # Calculate the increment (change) in control surface deflection command per time step.
+    diAileron = aileronMax / (risetime/dt)
+
+    # --- Data Storage ---
+    # This section initializes lists to record simulation data.
+    times = []
+    ailerons = []   # List to record the aileron control surface deflection.
+    rollrates = []  # List to record the roll rate at each time step.
+    bankAngle = []  # List to record the bank angle at each step.
+
+    # --- Simulation Initialization ---
+    # This line initializes the flight dynamics model.
+
+    # Initial conditions
+    fdm['ic/h-sl-ft'] = 15000 # Altitude above sea level (ft)
+    fdm['ic/vc-kts'] = 350    # Calibrated airspeed CAS (kts)
+    fdm['ic/gamma-deg'] = 0   # Flight path angle (deg)
+
+    # Initialize the aircraft with initial conditions
+    fdm.run_ic()
+
+    # Attempt to trim the aircraft.
+    try:
+        # 1 means straight flight by using all changeable control variables.
+        fdm['simulation/do_simple_trim'] = 1
+
+    except jsbsim.TrimFailureError:
+        print("Trim failed, continuing in an untrimmed state.")
+        pass  # Ignore trim failure
+
+    # --- Simulation Loop ---
+    # This is the main simulation loop that runs the simulation for a specified duration.
+
+    # Time to run for in seconds.
+    run_period = 5
+
+    for i in range(int(run_period/dt)):
+        # Advance the simulation by one time step.
+        fdm.run()
+
+        # Record the simulation data.
+        times.append(fdm.get_sim_time())
+        ailerons.append(fdm['fcs/aileron-cmd-norm'])
+        bankAngle.append(fdm['attitude/phi-deg'])
+        rollrates.append(math.degrees(fdm['velocities/p-rad_sec']))
+
+        # Control Surface Update
+        aileronCmd = fdm['fcs/aileron-cmd-norm']
+
+        # Increment the aileron command if it's less than the maximum.
+        if aileronCmd < aileronMax:
+            aileronCmd += diAileron
+            fdm['fcs/aileron-cmd-norm'] = min(aileronCmd, 1)
+
+
+    # --- Plot Results ---
+    # This section plots the simulation results.
+
+    plt.rcParams["figure.figsize"] = (12, 8) # Set the figure size.
+    fig, ax1 = plt.subplots()
+
+    # Plot the beta data on the primary y-axis.
+    ax1.set_xlabel('Time (s)')
+    ax1.set_ylabel('Roll rate (deg/s)')
+    line1 = ax1.plot(times, rollrates, label='Roll Rate', color='red')
+
+    # Create a secondary y-axis for the control surface positions.
+    ax2 = ax1.twinx()
+
+    # Plot the aileron command on the secondary y-axis.
+    ax2.set_ylabel('Inceptor Position')
+    line2 = ax2.plot(times, ailerons, label='Aileron')
+
+    # Add a legend to the plot.
+    ax1.legend(handles=line1+line2, loc=4)
+
+    # Set the title of the plot.
+    plt.title('A4 Roll Rate')
+
+    # Display the plot.
+    plt.show()
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Summary
+
+    Using the NASA stability and control data for the A-4D the calculated steady state roll rate is 338 deg/s which
+    is roughly in line with Gordon McClymont's recorded data for 15,000ft and 350KIAS. So less than half than the claimed
+    720 deg/s.
+
+    Using JSBSim to simulate the roll for the same conditions and using NASA's stability and control data results in a
+    slightly lower steady state roll rate around 300 deg/s.
+
+    Increasing the airspeed from 350KIAS to 450KIAS only results in a marginal increase in the calculated steady state
+    roll rate from 338 deg/s to 350 deg/s.
+
+    Unless there is a significant error in the supplied NASA data I'd be inclined to agree with Gordon's sentiment.
+
+    > As with all legendary jet fighters around the world-the tales get taller with the years! The Scooter rolled pretty fast-but not that fast!
+    """)
+    return
+
+
 @app.cell
 def _():
     import marimo as mo
     from typing import NamedTuple
     import numpy as np
     import matplotlib.pyplot as plt
-    return NamedTuple, mo, np, plt
+    import math
+    import jsbsim
+
+    return NamedTuple, jsbsim, math, mo, np, plt
 
 
 if __name__ == "__main__":
